@@ -33,10 +33,12 @@ public class PanelArbolAVL extends JPanel {
     static final int ALTO_NIVEL = 80;
     static final int RADIO = 22;
     static final int ANCHO_MIN_NODO = 56;
+    /** Maximo de niveles que se pueden dibujar (10 niveles = hasta 1.023 nodos; mas no se alcanzaria a leer). */
+    static final int MAX_NIVELES = 10;
 
     private final GestorResidencias gestor;
     private final VentanaPrincipal ventana;
-    private final JSpinner niveles = new JSpinner(new SpinnerNumberModel(5, 1, 7, 1));
+    private final JSpinner niveles = new JSpinner(new SpinnerNumberModel(5, 1, MAX_NIVELES, 1));
     private final Lienzo lienzo = new Lienzo();
     private Estudiante resaltado;
 
@@ -50,7 +52,8 @@ public class PanelArbolAVL extends JPanel {
         controles.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Estilo.BORDE_SUAVE));
         controles.add(new JLabel("Niveles a dibujar:  "));
         controles.add(niveles);
-        niveles.setToolTipText("Con muchos estudiantes solo se dibujan los primeros niveles para que se pueda leer.");
+        niveles.setToolTipText("Cuántos niveles del árbol se dibujan (hasta " + MAX_NIVELES + "). "
+                + "Si el árbol tiene menos niveles, se dibujan todos. Con muchos niveles use la barra horizontal.");
         controles.add(new JLabel("<html><span style='color:#5F6B76'>Círculo = puntaje · debajo: final del ID · "
                 + "fb = factor de balance (siempre -1, 0 o 1)</span> &nbsp; "
                 + "<span style='background:#D7F0DE'>&nbsp;con residencia&nbsp;</span> &nbsp; "
@@ -170,6 +173,10 @@ public class PanelArbolAVL extends JPanel {
                 if (n.izquierdo != null) g.drawLine(x, y, x - 14, y + 36);
                 if (n.derecho != null) g.drawLine(x, y, x + 14, y + 36);
             }
+
+            // Con muchos niveles el dibujo es muy ancho: solo se pintan los circulos que estan en pantalla
+            java.awt.Rectangle visible = g.getClipBounds();
+            if (visible != null && (x < visible.x - 2 * ANCHO_MIN_NODO || x > visible.x + visible.width + 2 * ANCHO_MIN_NODO)) return;
 
             Estudiante e = n.estudiante;
             Color relleno = (e == resaltado) ? Estilo.RESALTADO : e.isAsignado() ? Estilo.CON_RESIDENCIA : Estilo.NODO;

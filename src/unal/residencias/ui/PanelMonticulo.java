@@ -34,9 +34,10 @@ public class PanelMonticulo extends JPanel {
 
     private final GestorResidencias gestor;
     private final VentanaPrincipal ventana;
-    private final JSpinner niveles = new JSpinner(new SpinnerNumberModel(5, 1, 6, 1));
+    private final JSpinner niveles = new JSpinner(new SpinnerNumberModel(5, 1, PanelArbolAVL.MAX_NIVELES, 1));
     private final JLabel extraidosEtiqueta = new JLabel(" ");
     private final Lienzo lienzo = new Lienzo();
+    private final Arreglo arreglo = new Arreglo();
     private MonticuloMin monticulo = new MonticuloMin();
     private final StringBuilder extraidos = new StringBuilder();
     private int cantidadExtraidos;
@@ -52,8 +53,9 @@ public class PanelMonticulo extends JPanel {
         JButton extraer = Estilo.boton("Extraer mínimo (O(log n))", Estilo.Tipo.PRIMARIO,
                 "Saca la raíz (el menor puntaje) y reorganiza el montículo. Repítalo para ver cómo salen en orden.",
                 this::extraer);
-        niveles.addChangeListener(e -> { lienzo.revalidate(); lienzo.repaint(); });
-        niveles.setToolTipText("Cuántos niveles del montículo se dibujan.");
+        niveles.addChangeListener(e -> redibujar());
+        niveles.setToolTipText("Cuántos niveles del montículo se dibujan (hasta " + PanelArbolAVL.MAX_NIVELES
+                + "). Si tiene menos niveles, se dibujan todos.");
 
         JPanel fila1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
         fila1.setOpaque(false);
@@ -77,7 +79,33 @@ public class PanelMonticulo extends JPanel {
         add(controles, BorderLayout.NORTH);
         JScrollPane scroll = new JScrollPane(lienzo);
         scroll.setBorder(BorderFactory.createLineBorder(Estilo.BORDE_SUAVE));
+        scroll.getHorizontalScrollBar().setUnitIncrement(20);
         add(scroll, BorderLayout.CENTER);
+
+        // El arreglo va en una franja fija abajo, con su propia barra horizontal, para que siempre se vea
+        JScrollPane scrollArreglo = new JScrollPane(arreglo, JScrollPane.VERTICAL_SCROLLBAR_NEVER,
+                JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        scrollArreglo.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0),
+                BorderFactory.createLineBorder(Estilo.BORDE_SUAVE)));
+        scrollArreglo.getHorizontalScrollBar().setUnitIncrement(20);
+        add(scrollArreglo, BorderLayout.SOUTH);
+    }
+
+    private void redibujar() {
+        lienzo.revalidate();
+        lienzo.repaint();
+        arreglo.revalidate();
+        arreglo.repaint();
+    }
+
+    private int visibles() {
+        return Math.min(monticulo.tamaño(), (1 << nivelesVisibles()) - 1);
+    }
+
+    private int alturaMonticulo() {
+        int altura = 0;
+        for (int n = monticulo.tamaño(); n > 0; n >>= 1) altura++;
+        return altura;
     }
 
     /** Construye de nuevo el monticulo con los datos actuales (en el orden de la tabla hash, sin ordenar). */
@@ -91,8 +119,7 @@ public class PanelMonticulo extends JPanel {
         cantidadExtraidos = 0;
         extraidosEtiqueta.setText("Montículo construido con " + VentanaPrincipal.formatoEntero(monticulo.tamaño())
                 + " estudiantes en " + VentanaPrincipal.formatoTiempo(t) + ". La raíz (posición 0) siempre es el menor puntaje.");
-        lienzo.revalidate();
-        lienzo.repaint();
+        redibujar();
     }
 
     private void extraer() {
@@ -108,13 +135,11 @@ public class PanelMonticulo extends JPanel {
             extraidosEtiqueta.setText("Extraídos en orden (" + cantidadExtraidos + "): " + extraidos
                     + "   ·   última extracción: " + VentanaPrincipal.formatoTiempo(t));
         }
-        lienzo.repaint();
+        redibujar();
     }
 
     private int nivelesVisibles() {
-        int altura = 0;
-        for (int n = monticulo.tamaño(); n > 0; n >>= 1) altura++;
-        return Math.max(1, Math.min((Integer) niveles.getValue(), altura));
+        return Math.max(1, Math.min((Integer) niveles.getValue(), alturaMonticulo()));
     }
 
     private class Lienzo extends JPanel {
@@ -125,9 +150,7 @@ public class PanelMonticulo extends JPanel {
         @Override
         public Dimension getPreferredSize() {
             int nv = nivelesVisibles();
-            int visibles = Math.min(monticulo.tamaño(), (1 << nv) - 1);
-            int ancho = Math.max(Math.max(700, (1 << (nv - 1)) * PanelArbolAVL.ANCHO_MIN_NODO), 40 + visibles * CELDA);
-            return new Dimension(ancho, 60 + nv * ALTO_NIVEL + 90);
+            return new Dimension(Math.max(700, (1 << (nv - 1)) * PanelArbolAVL.ANCHO_MIN_NODO), 40 + nv * ALTO_NIVEL);
         }
 
         @Override
@@ -145,8 +168,13 @@ public class PanelMonticulo extends JPanel {
                 return;
             }
             int nv = nivelesVisibles();
-            int visibles = Math.min(monticulo.tamaño(), (1 << nv) - 1);
+            int visibles = visibles();
             int ancho = getWidth();
+            g.setColor(Estilo.TEXTO_SUAVE);
+            g.setFont(g.getFont().deriveFont(Font.PLAIN, 12f));
+            g.drawString("Mostrando " + nv + " de " + alturaMonticulo() + " niveles · "
+                    + VentanaPrincipal.formatoEntero(monticulo.tamaño()) + " estudiantes · [i] = posición en el arreglo", 12, 18);
+            java.awt.Rectangle zona = g.getClipBounds();
 
             // Aristas padre -> hijo (posiciones del arreglo: hijos de i son 2i+1 y 2i+2)
             g.setColor(new Color(0xA9B4BE));
@@ -156,29 +184,11 @@ public class PanelMonticulo extends JPanel {
                 g.drawLine(x(i, ancho), y(i), x(p, ancho), y(p));
             }
             for (int i = 0; i < visibles; i++) {
+                int xi = x(i, ancho);
+                if (zona != null && (xi < zona.x - 60 || xi > zona.x + zona.width + 60)) continue;  // fuera de pantalla
                 Estudiante e = monticulo.obtener(i);
                 Color relleno = (i == 0) ? Estilo.RESALTADO : Estilo.NODO;
-                PanelArbolAVL.dibujarNodo(g, x(i, ancho), y(i), relleno, String.valueOf(e.getPuntajeSocioeconomico()), "[" + i + "]", null);
-            }
-
-            // El mismo monticulo visto como arreglo
-            int yArr = 50 + nv * ALTO_NIVEL + 10;
-            g.setColor(Estilo.TEXTO_SUAVE);
-            g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
-            g.drawString("Representación real en memoria (arreglo): hijo izq = 2i+1, hijo der = 2i+2, padre = (i-1)/2"
-                    + (monticulo.tamaño() > visibles ? "   (se muestran " + visibles + " de " + VentanaPrincipal.formatoEntero(monticulo.tamaño()) + ")" : ""), 20, yArr);
-            for (int i = 0; i < visibles; i++) {
-                int xc = 20 + i * CELDA;
-                g.setColor(i == 0 ? Estilo.RESALTADO : Estilo.NODO);
-                g.fillRect(xc, yArr + 22, CELDA, 30);
-                g.setColor(Estilo.NODO_BORDE);
-                g.drawRect(xc, yArr + 22, CELDA, 30);
-                g.setFont(g.getFont().deriveFont(Font.PLAIN, 10f));
-                g.drawString(String.valueOf(i), xc + 3, yArr + 18);
-                g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
-                FontMetrics fm = g.getFontMetrics();
-                String txt = String.valueOf(monticulo.obtener(i).getPuntajeSocioeconomico());
-                g.drawString(txt, xc + (CELDA - fm.stringWidth(txt)) / 2, yArr + 42);
+                PanelArbolAVL.dibujarNodo(g, xi, y(i), relleno, String.valueOf(e.getPuntajeSocioeconomico()), "[" + i + "]", null);
             }
         }
 
@@ -191,7 +201,48 @@ public class PanelMonticulo extends JPanel {
 
         private int y(int i) {
             int nivel = 31 - Integer.numberOfLeadingZeros(i + 1);
-            return 45 + nivel * ALTO_NIVEL;
+            return 55 + nivel * ALTO_NIVEL;
+        }
+    }
+
+    /** El mismo monticulo visto como lo guarda la memoria: un arreglo. Va fijo debajo del dibujo del arbol. */
+    private class Arreglo extends JPanel {
+        Arreglo() {
+            setBackground(Color.WHITE);
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            return new Dimension(Math.max(600, 40 + visibles() * CELDA), 76);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g0) {
+            super.paintComponent(g0);
+            Graphics2D g = (Graphics2D) g0;
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            if (ventana.isOcupado() || monticulo.estaVacio()) return;
+            int visibles = visibles();
+            g.setColor(Estilo.TEXTO_SUAVE);
+            g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
+            g.drawString("Representación real en memoria (arreglo): hijo izq = 2i+1, hijo der = 2i+2, padre = (i-1)/2"
+                    + (monticulo.tamaño() > visibles ? "   (se muestran " + VentanaPrincipal.formatoEntero(visibles) + " de "
+                    + VentanaPrincipal.formatoEntero(monticulo.tamaño()) + ")" : ""), 20, 18);
+            java.awt.Rectangle zona = g.getClipBounds();
+            for (int i = 0; i < visibles; i++) {
+                int xc = 20 + i * CELDA;
+                if (zona != null && (xc + CELDA < zona.x || xc > zona.x + zona.width)) continue;
+                g.setColor(i == 0 ? Estilo.RESALTADO : Estilo.NODO);
+                g.fillRect(xc, 38, CELDA, 30);
+                g.setColor(Estilo.NODO_BORDE);
+                g.drawRect(xc, 38, CELDA, 30);
+                g.setFont(g.getFont().deriveFont(Font.PLAIN, 10f));
+                g.drawString(String.valueOf(i), xc + 3, 34);
+                g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
+                FontMetrics fm = g.getFontMetrics();
+                String txt = String.valueOf(monticulo.obtener(i).getPuntajeSocioeconomico());
+                g.drawString(txt, xc + (CELDA - fm.stringWidth(txt)) / 2, 58);
+            }
         }
     }
 }
