@@ -1,0 +1,43 @@
+estructura,operacion,complejidad_teorica,n,repeticiones,unidad,promedio,desviacion_estandar,minimo,maximo
+Tabla hash,Insertar n estudiantes,"O(n) total, O(1) c/u",10000,5,ms,1.2505,0.0815,1.1458,1.3654
+Tabla hash,Insertar n estudiantes,"O(n) total, O(1) c/u",100000,5,ms,25.8359,5.4681,20.1122,33.2973
+Tabla hash,Insertar n estudiantes,"O(n) total, O(1) c/u",1000000,5,ms,550.6408,51.6860,517.8462,641.2289
+Tabla hash,Buscar por ID,"O(1) promedio",10000,5,ns/op,45.9540,3.1778,41.7000,50.2500
+Tabla hash,Buscar por ID,"O(1) promedio",100000,5,ns/op,175.5240,20.1859,153.1800,196.8900
+Tabla hash,Buscar por ID,"O(1) promedio",1000000,5,ns/op,289.9380,9.1319,282.1800,304.4900
+Tabla hash,Eliminar por ID,"O(1) promedio",10000,5,ns/op,29.5580,3.0589,25.7700,33.2400
+Tabla hash,Eliminar por ID,"O(1) promedio",100000,5,ns/op,123.4880,57.6941,84.2200,224.3400
+Tabla hash,Eliminar por ID,"O(1) promedio",1000000,5,ns/op,210.4320,52.3891,158.8700,285.1900
+Árbol AVL,Insertar n estudiantes,"O(n log n) total",10000,5,ms,2.1271,0.4565,1.7419,2.7967
+Árbol AVL,Insertar n estudiantes,"O(n log n) total",100000,5,ms,59.1294,8.8637,49.9381,70.6297
+Árbol AVL,Insertar n estudiantes,"O(n log n) total",1000000,5,ms,1320.9850,86.1817,1209.9850,1438.6957
+Árbol AVL,Buscar por (puntaje, ID),"O(log n)",10000,5,ns/op,154.7220,21.7500,139.7200,193.2200
+Árbol AVL,Buscar por (puntaje, ID),"O(log n)",100000,5,ns/op,671.1060,24.9420,636.6000,702.7300
+Árbol AVL,Buscar por (puntaje, ID),"O(log n)",1000000,5,ns/op,1901.5260,458.0731,1479.0300,2596.8400
+Árbol AVL,Buscar solo por ID (recorrido),"O(n)",10000,5,ns/op,38671.6000,2988.8183,34450.0000,42738.0000
+Árbol AVL,Buscar solo por ID (recorrido),"O(n)",100000,5,ns/op,1485917.6000,201017.9211,1130662.0000,1602292.0000
+Árbol AVL,Buscar solo por ID (recorrido),"O(n)",1000000,5,ns/op,28994284.8000,8922517.4977,14148822.0000,37055444.0000
+Árbol AVL,Eliminar,"O(log n)",10000,5,ns/op,194.2760,15.4323,175.7600,216.7500
+Árbol AVL,Eliminar,"O(log n)",100000,5,ns/op,675.7840,205.5603,533.6500,1031.3600
+Árbol AVL,Eliminar,"O(log n)",1000000,5,ns/op,1480.4380,362.6342,1054.4500,1913.2800
+Sistema (hash + AVL),Modificar puntaje (RF7),"O(log n)",10000,5,ns/op,640.5120,111.7794,582.6700,840.1200
+Sistema (hash + AVL),Modificar puntaje (RF7),"O(log n)",100000,5,ns/op,1832.4020,148.3769,1689.8000,2056.9500
+Sistema (hash + AVL),Modificar puntaje (RF7),"O(log n)",1000000,5,ns/op,4156.0160,751.1842,3153.1100,5248.8200
+Árbol AVL,Asignar k = n/10 cupos (in-orden parcial),"O(log n + k)",10000,5,ms,0.0314,0.0094,0.0188,0.0436
+Árbol AVL,Asignar k = n/10 cupos (in-orden parcial),"O(log n + k)",100000,5,ms,0.1958,0.0571,0.1395,0.2715
+Árbol AVL,Asignar k = n/10 cupos (in-orden parcial),"O(log n + k)",1000000,5,ms,4.5760,2.4462,0.9863,6.8569
+Montículo,Asignar k = n/10 cupos (heapify + k extracciones),"O(n + k log n)",10000,5,ms,0.6173,0.2438,0.3836,0.9466
+Montículo,Asignar k = n/10 cupos (heapify + k extracciones),"O(n + k log n)",100000,5,ms,8.1218,0.8777,7.3183,9.2957
+Montículo,Asignar k = n/10 cupos (heapify + k extracciones),"O(n + k log n)",1000000,5,ms,208.8200,39.6785,175.6477,269.2675
+Montículo,Construir (heapify de Floyd),"O(n)",10000,5,ms,0.3506,0.2191,0.1619,0.6936
+Montículo,Construir (heapify de Floyd),"O(n)",100000,5,ms,3.1722,0.2213,2.9803,3.5038
+Montículo,Construir (heapify de Floyd),"O(n)",1000000,5,ms,80.0958,18.7943,67.7888,113.0044
+Montículo,Insertar n uno a uno,"O(n log n)",10000,5,ms,0.3322,0.0878,0.2617,0.4484
+Montículo,Insertar n uno a uno,"O(n log n)",100000,5,ms,3.6317,0.1418,3.4475,3.7829
+Montículo,Insertar n uno a uno,"O(n log n)",1000000,5,ms,98.5694,15.3302,80.4210,115.2946
+Lista dinámica,Agregar n al final,"O(n) total, O(1) amortizado",10000,5,ms,0.0689,0.0056,0.0605,0.0759
+Lista dinámica,Agregar n al final,"O(n) total, O(1) amortizado",100000,5,ms,2.5036,4.7801,0.3207,11.0539
+Lista dinámica,Agregar n al final,"O(n) total, O(1) amortizado",1000000,5,ms,8.3667,0.5021,7.8083,8.9584
+Lista dinámica,Acceso por índice aleatorio,"O(1)",10000,5,ns/op,6.2020,1.7885,4.4300,8.7400
+Lista dinámica,Acceso por índice aleatorio,"O(1)",100000,5,ns/op,8.8260,2.1763,7.0900,12.1000
+Lista dinámica,Acceso por índice aleatorio,"O(1)",1000000,5,ns/op,17.5680,1.7955,14.7500,19.2700
