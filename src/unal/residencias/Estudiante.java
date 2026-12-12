@@ -20,6 +20,18 @@ public class Estudiante {
     public boolean isAsignado() { return asignado; }
     public void setAsignado(boolean asignado) { this.asignado = asignado; }
 
+    /**
+     * Criterio de prioridad usado por el arbol AVL y el monticulo:
+     * primero el menor puntaje (mayor necesidad); si hay empate, el ID menor.
+     * Retorna negativo si a va antes que b, positivo si va despues, 0 si son el mismo.
+     */
+    public static int compararPorPrioridad(Estudiante a, Estudiante b) {
+        if (a.puntajeSocioeconomico != b.puntajeSocioeconomico) {
+            return a.puntajeSocioeconomico < b.puntajeSocioeconomico ? -1 : 1;
+        }
+        return a.id.compareTo(b.id);
+    }
+
     @Override
     public String toString() {
         return "ID: " + id + " | Nombre: " + nombreCompleto + " | Puntaje: " + puntajeSocioeconomico;

@@ -1,5 +1,6 @@
 package unal.residencias;
 
+import unal.residencias.estructuras.ArbolAVL;
 import unal.residencias.estructuras.ListaDinamica;
 import unal.residencias.utils.GeneradorDatos;
 import java.io.FileWriter;
@@ -21,18 +22,18 @@ public class MainPruebasAVL {
                 System.out.println("Preparando entorno para N = " + tamaño + " estudiantes...");
 
                 ListaDinamica mockupData = GeneradorDatos.generarMockupData(tamaño);
-                GestorResidencias gestor = new GestorResidencias();
+                ArbolAVL arbol = new ArbolAVL();
 
                 long startInsert = System.nanoTime();
                 for (int i = 0; i < mockupData.tamaño(); i++) {
-                    gestor.registrarEstudianteMasivo(mockupData.obtener(i));
+                    arbol.insertar(mockupData.obtener(i));
                 }
                 long endInsert = System.nanoTime();
                 double tiempoInsertMs = (endInsert - startInsert) / 1_000_000.0;
 
                 int cuposASimular = tamaño / 10;
                 long startExtract = System.nanoTime();
-                gestor.simularAsignacion(cuposASimular);
+                arbol.extraerMinimos(cuposASimular, new ListaDinamica());
                 long endExtract = System.nanoTime();
                 double tiempoExtractMs = (endExtract - startExtract) / 1_000_000.0;
 
